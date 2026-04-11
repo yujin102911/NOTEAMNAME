@@ -18,6 +18,7 @@ public class PlayerController : MonoBehaviour
 
     [Header("입력 설정")]
     public InputActionReference moveAction;
+    public InputActionReference interactAction;
 
     #region Unity Lifecycle
     private void Awake()
@@ -29,10 +30,18 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        // 이동 입력 처리
         moveInput = moveAction.action.ReadValue<Vector2>();
         if (moveInput.sqrMagnitude > 0.01)
             lastFacingDirection = moveInput.normalized;
+
+        // 상호작용 오브젝트 감지
         CheckForInteractable();
+
+        // 상호작용 버튼 입력 확인
+        if (interactAction.action.WasPressedThisFrame())
+            PerformInteraction();
+
     }
 
     private void FixedUpdate()
@@ -46,6 +55,10 @@ public class PlayerController : MonoBehaviour
         {
             moveAction.action.Enable();
         }
+        if (interactAction != null)
+        {
+            interactAction.action.Enable();
+        }
     }
 
     private void OnDisable()
@@ -53,6 +66,10 @@ public class PlayerController : MonoBehaviour
         if (moveAction != null)
         {
             moveAction.action.Disable();
+        }
+        if (interactAction != null)
+        {
+            interactAction.action.Disable();
         }
     }
     #endregion
@@ -81,6 +98,18 @@ public class PlayerController : MonoBehaviour
                 currentInteractable.ShowUI(false);
                 currentInteractable = null;
             }
+        }
+    }
+
+    private void PerformInteraction()
+    {
+        if (currentInteractable != null)
+        {
+            currentInteractable.Interact();
+        }
+        else
+        {
+            Debug.Log("상호작용을 할 대상이 없습니다");
         }
     }
 
